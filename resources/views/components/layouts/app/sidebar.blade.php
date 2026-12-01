@@ -15,19 +15,31 @@
                 <flux:navlist.group heading="Platform" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Dashboard</flux:navlist.item>
                 </flux:navlist.group>
+
+                @if (auth()->user()->isAdmin())
+                    <flux:navlist.group heading="Data Les" class="grid">
+                        <flux:navlist.item icon="users" :href="route('students.index')" :current="request()->routeIs('students.*')">Mahasiswa</flux:navlist.item>
+                        <flux:navlist.item icon="academic-cap" :href="route('teachers.index')" :current="request()->routeIs('teachers.*')">Dosen</flux:navlist.item>
+                        <flux:navlist.item icon="book-open" :href="route('courses.index')" :current="request()->routeIs('courses.*')">Kelas Les</flux:navlist.item>
+                        <flux:navlist.item icon="calendar-days" :href="route('schedules.index')" :current="request()->routeIs('schedules.*')">Jadwal</flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
+
+                @if (auth()->user()->isDosen())
+                    <flux:navlist.group heading="Mengajar" class="grid">
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('presence.index')" :current="request()->routeIs('presence.*')">Presensi</flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
+
+                @if (auth()->user()->isMahasiswa())
+                    <flux:navlist.group heading="Belajar" class="grid">
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('attendance.index')" :current="request()->routeIs('attendance.*')">Jadwal &amp; Absensi</flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
             </flux:navlist>
 
             <flux:spacer />
 
-            <flux:navlist variant="outline">
-                <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    Repository
-                </flux:navlist.item>
-
-                <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits" target="_blank">
-                    Documentation
-                </flux:navlist.item>
-            </flux:navlist>
 
             <!-- Desktop User Menu -->
             <flux:dropdown position="bottom" align="start">

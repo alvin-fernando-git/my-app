@@ -1,19 +1,24 @@
-<x-layouts.app>
+<x-layouts.app title="Daftar Dosen">
     <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <flux:heading size="xl">Daftar Dosen</flux:heading>
-                <flux:subheading>Kelola data dosen pengampu les.</flux:subheading>
+                <flux:subheading>Kelola data pengajar (dosen) pengampu kelas les.</flux:subheading>
             </div>
             <flux:button variant="primary" icon="plus" :href="route('teachers.create')">Tambah Dosen</flux:button>
         </div>
 
         @include('partials.alert')
 
-        <form action="{{ route('teachers.index') }}" method="GET" class="flex max-w-md gap-2">
-            <flux:input name="search" :value="request('search')" placeholder="Cari nama atau NIDN..." class="flex-1" />
-            <flux:button type="submit">Cari</flux:button>
-        </form>
+        <search>
+            <form action="{{ route('teachers.index') }}" method="GET" class="flex max-w-lg gap-2">
+                <flux:input name="search" :value="request('search')" placeholder="Cari nama atau NIDN..." class="flex-1" />
+                <flux:button type="submit">Cari</flux:button>
+                @if (filled(request('search')))
+                    <flux:button :href="route('teachers.index')">Reset</flux:button>
+                @endif
+            </form>
+        </search>
 
         <flux:table :paginate="$teachers">
             <flux:table.columns>
@@ -48,7 +53,9 @@
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="6">Belum ada data dosen.</flux:table.cell>
+                        <flux:table.cell colspan="6">
+                            {{ filled(request('search')) ? 'Tidak ada dosen yang cocok dengan pencarian.' : 'Belum ada data dosen.' }}
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

@@ -73,44 +73,87 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Log in to your account" description="Enter your email and password below to log in" />
+    <x-auth-header title="Masuk ke Akun Anda" description="Masukkan email dan password untuk mengakses Aplikasi Les" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
     <form wire:submit="login" class="flex flex-col gap-6">
         <!-- Email Address -->
-        <flux:input wire:model="email" label="{{ __('Email address') }}" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
+        <flux:input
+            wire:model="email"
+            label="Alamat Email"
+            type="email"
+            name="email"
+            required
+            autofocus
+            autocomplete="username"
+            spellcheck="false"
+            placeholder="email@les.test"
+        />
 
         <!-- Password -->
         <div class="relative">
             <flux:input
                 wire:model="password"
-                label="{{ __('Password') }}"
+                label="Password"
                 type="password"
                 name="password"
                 required
+                viewable
                 autocomplete="current-password"
-                placeholder="Password"
+                placeholder="Masukkan password"
             />
 
             @if (Route::has('password.request'))
-                <x-text-link class="absolute right-0 top-0" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <x-text-link class="absolute right-0 top-0 text-xs" href="{{ route('password.request') }}">
+                    Lupa password?
                 </x-text-link>
             @endif
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+        <flux:checkbox wire:model="remember" label="Ingat saya" />
 
         <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+            <flux:button variant="primary" type="submit" class="w-full">Masuk</flux:button>
         </div>
     </form>
 
+    @if (app()->isLocal())
+        <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+            <div class="font-medium text-zinc-700 dark:text-zinc-300">Akun Demo (klik untuk mengisi):</div>
+            <div class="mt-2 grid grid-cols-3 gap-1.5">
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="$wire.set('email', 'admin@les.test'); $wire.set('password', 'password')"
+                    class="rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                    Admin
+                </button>
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="$wire.set('email', 'dosen1@les.test'); $wire.set('password', 'password')"
+                    class="rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                    Dosen
+                </button>
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="$wire.set('email', 'mahasiswa1@les.test'); $wire.set('password', 'password')"
+                    class="rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                    Mahasiswa
+                </button>
+            </div>
+        </div>
+    @endif
+
     <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Don't have an account?
-        <x-text-link href="{{ route('register') }}">Sign up</x-text-link>
+        Belum punya akun peserta?
+        <x-text-link href="{{ route('register') }}">Daftar sekarang</x-text-link>
     </div>
 </div>

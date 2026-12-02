@@ -181,4 +181,37 @@ class CourseAndScheduleTest extends TestCase
 
         $this->assertDatabaseMissing('schedules', ['id' => $schedule->id]);
     }
+
+    public function test_edit_forms_preserve_inactive_assigned_records(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $inactiveTeacher = Teacher::factory()->create(['status' => 'nonaktif']);
+        $inactiveStudent = Student::factory()->create(['status' => 'nonaktif']);
+        $course = Course::factory()->create(['teacher_id' => $inactiveTeacher->id, 'status' => 'nonaktif']);
+        $course->students()->attach($inactiveStudent);
+        $schedule = Schedule::factory()->create(['course_id' => $course->id]);
+
+        $this->actingAs($admin)->get("/courses/{$course->id}/edit")
+            ->assertOk()
+            ->assertSee($inactiveTeacher->nidn)
+            ->assertSee($inactiveStudent->nim);
+
+        $this->actingAs($admin)->get("/schedules/{$schedule->id}/edit")
+            ->assertOk()
+            ->assertSee($course->nama);
+    }
+
+    public function test_admin_schedule_detail_lists_enrolled_students_without_attendance(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $course = Course::factory()->create();
+        $student = Student::factory()->aktif()->create();
+        $course->students()->attach($student);
+        $schedule = Schedule::factory()->create(['course_id' => $course->id]);
+
+        $this->actingAs($admin)->get("/schedules/{$schedule->id}")
+            ->assertOk()
+            ->assertSee($student->user->name)
+            ->assertSee('Belum absen');
+    }
 }

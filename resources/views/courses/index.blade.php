@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Daftar Kelas Les">
     <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -10,10 +10,15 @@
 
         @include('partials.alert')
 
-        <form action="{{ route('courses.index') }}" method="GET" class="flex max-w-md gap-2">
-            <flux:input name="search" :value="request('search')" placeholder="Cari nama kelas..." class="flex-1" />
-            <flux:button type="submit">Cari</flux:button>
-        </form>
+        <search>
+            <form action="{{ route('courses.index') }}" method="GET" class="flex max-w-lg gap-2">
+                <flux:input name="search" :value="request('search')" placeholder="Cari nama kelas..." class="flex-1" />
+                <flux:button type="submit">Cari</flux:button>
+                @if (filled(request('search')))
+                    <flux:button :href="route('courses.index')">Reset</flux:button>
+                @endif
+            </form>
+        </search>
 
         <flux:table :paginate="$courses">
             <flux:table.columns>
@@ -48,7 +53,9 @@
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="6">Belum ada kelas.</flux:table.cell>
+                        <flux:table.cell colspan="6">
+                            {{ filled(request('search')) ? 'Tidak ada kelas yang cocok dengan pencarian.' : 'Belum ada kelas.' }}
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

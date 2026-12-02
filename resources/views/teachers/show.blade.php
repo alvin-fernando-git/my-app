@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app :title="'Detail Dosen: '.$teacher->user->name">
     <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -11,6 +11,8 @@
             </div>
         </div>
 
+        @include('partials.alert')
+
         <dl class="grid max-w-xl grid-cols-[10rem_1fr] gap-x-4 gap-y-3 text-sm">
             <dt class="text-zinc-500">Nama</dt><dd>{{ $teacher->user->name }}</dd>
             <dt class="text-zinc-500">NIDN</dt><dd>{{ $teacher->nidn }}</dd>
@@ -22,7 +24,7 @@
         </dl>
 
         <div class="flex flex-col gap-3">
-            <flux:heading size="lg">Kelas yang diampu</flux:heading>
+            <flux:heading size="lg">Kelas yang diampu ({{ $teacher->courses->count() }})</flux:heading>
 
             <flux:table>
                 <flux:table.columns>
@@ -35,7 +37,9 @@
                         <flux:table.row :key="$course->id">
                             <flux:table.cell><a href="{{ route('courses.show', $course) }}" class="underline">{{ $course->nama }}</a></flux:table.cell>
                             <flux:table.cell>{{ $course->students_count }} mahasiswa</flux:table.cell>
-                            <flux:table.cell>{{ ucfirst($course->status) }}</flux:table.cell>
+                            <flux:table.cell>
+                                <flux:badge size="sm" :color="$course->status === 'aktif' ? 'green' : 'zinc'">{{ ucfirst($course->status) }}</flux:badge>
+                            </flux:table.cell>
                         </flux:table.row>
                     @empty
                         <flux:table.row>

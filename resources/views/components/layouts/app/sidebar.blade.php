@@ -1,7 +1,17 @@
+@props(['title' => null])
+
+@php
+    $roleLabel = match (auth()->user()->role) {
+        'admin' => 'Admin Tempat Les',
+        'dosen' => 'Pengajar (Dosen)',
+        default => 'Peserta (Mahasiswa)',
+    };
+@endphp
+
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="id" class="dark">
     <head>
-        @include('partials.head')
+        @include('partials.head', ['title' => $title])
     </head>
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky stashable class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
@@ -12,7 +22,7 @@
             </a>
 
             <flux:navlist variant="outline">
-                <flux:navlist.group heading="Platform" class="grid">
+                <flux:navlist.group heading="Menu Utama" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Dashboard</flux:navlist.item>
                 </flux:navlist.group>
 
@@ -40,6 +50,9 @@
 
             <flux:spacer />
 
+            <flux:navlist variant="outline">
+                <flux:navlist.item icon="globe-alt" :href="route('home')">Halaman Depan</flux:navlist.item>
+            </flux:navlist>
 
             <!-- Desktop User Menu -->
             <flux:dropdown position="bottom" align="start">
@@ -49,7 +62,7 @@
                     icon-trailing="chevrons-up-down"
                 />
 
-                <flux:menu class="w-[220px]">
+                <flux:menu class="w-[240px]">
                     <flux:menu.radio.group>
                         <div class="p-0 text-sm font-normal">
                             <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -63,7 +76,8 @@
 
                                 <div class="grid flex-1 text-left text-sm leading-tight">
                                     <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                    <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ auth()->user()->email }}</span>
+                                    <span class="mt-0.5 truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{{ $roleLabel }}</span>
                                 </div>
                             </div>
                         </div>
@@ -72,7 +86,7 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Pengaturan</flux:menu.item>
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
@@ -80,7 +94,7 @@
                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
+                            Keluar
                         </flux:menu.item>
                     </form>
                 </flux:menu>
@@ -90,6 +104,10 @@
         <!-- Mobile User Menu -->
         <flux:header class="lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+            <a href="{{ route('dashboard') }}" class="ml-2 flex items-center space-x-2" wire:navigate>
+                <span class="text-sm font-semibold">{{ config('app.name') }}</span>
+            </a>
 
             <flux:spacer />
 
@@ -113,7 +131,8 @@
 
                                 <div class="grid flex-1 text-left text-sm leading-tight">
                                     <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                    <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ auth()->user()->email }}</span>
+                                    <span class="mt-0.5 truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{{ $roleLabel }}</span>
                                 </div>
                             </div>
                         </div>
@@ -122,7 +141,7 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Pengaturan</flux:menu.item>
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
@@ -130,7 +149,7 @@
                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
+                            Keluar
                         </flux:menu.item>
                     </form>
                 </flux:menu>

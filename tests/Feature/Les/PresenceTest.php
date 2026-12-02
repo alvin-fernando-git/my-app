@@ -189,4 +189,15 @@ class PresenceTest extends TestCase
             ->assertSee('Presensi')
             ->assertSee(route('presence.show', $schedule), false);
     }
+
+    public function test_inactive_dosen_cannot_open_presence(): void
+    {
+        [$dosen, $schedule] = $this->setUpClass();
+        $dosen->teacher->update(['status' => 'nonaktif']);
+
+        $this->actingAs($dosen)->post("/presensi/{$schedule->id}/buka")
+            ->assertSessionHas('error');
+
+        $this->assertSame('belum_dibuka', $schedule->refresh()->presensi_status);
+    }
 }

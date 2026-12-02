@@ -1,4 +1,12 @@
-<x-layouts.app>
+@php
+    $hadirCount = $attendances->where('status', 'hadir')->count();
+    $izinCount = $attendances->where('status', 'izin')->count();
+    $sakitCount = $attendances->where('status', 'sakit')->count();
+    $alpaCount = $attendances->where('status', 'alpa')->count();
+    $belumAbsenCount = max(0, $students->count() - $attendances->count());
+@endphp
+
+<x-layouts.app :title="'Presensi: '.$schedule->topik">
     <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -48,7 +56,18 @@
         </div>
 
         <div class="flex flex-col gap-3">
-            <flux:heading size="lg">Rekap Kehadiran ({{ $attendances->where('status', 'hadir')->count() }}/{{ $students->count() }} hadir)</flux:heading>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <flux:heading size="lg">Rekap Kehadiran ({{ $hadirCount }}/{{ $students->count() }} hadir)</flux:heading>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    <flux:badge size="sm" color="green">Hadir: {{ $hadirCount }}</flux:badge>
+                    <flux:badge size="sm" color="blue">Izin: {{ $izinCount }}</flux:badge>
+                    <flux:badge size="sm" color="amber">Sakit: {{ $sakitCount }}</flux:badge>
+                    <flux:badge size="sm" color="red">Alpa: {{ $alpaCount }}</flux:badge>
+                    @if ($belumAbsenCount > 0)
+                        <flux:badge size="sm" color="zinc">Belum absen: {{ $belumAbsenCount }}</flux:badge>
+                    @endif
+                </div>
+            </div>
 
             <flux:table>
                 <flux:table.columns>
@@ -76,7 +95,7 @@
                                 <form action="{{ route('presence.update', [$schedule, $student]) }}" method="POST" class="flex items-center gap-2">
                                     @csrf
                                     @method('PUT')
-                                    <flux:select name="status" size="sm" class="w-28">
+                                    <flux:select name="status" size="sm" class="w-28" aria-label="Status kehadiran {{ $student->user->name }}">
                                         @foreach (\App\Models\Attendance::STATUSES as $status)
                                             <option value="{{ $status }}" @selected($attendance?->status === $status)>{{ ucfirst($status) }}</option>
                                         @endforeach

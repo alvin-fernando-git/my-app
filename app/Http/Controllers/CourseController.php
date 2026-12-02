@@ -12,9 +12,11 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->query('search', ''));
+
         $courses = Course::with('teacher.user')
             ->withCount(['students', 'schedules'])
-            ->when($request->query('search'), fn ($query, $search) => $query->whereLike('nama', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereLike('nama', "%{$search}%"))
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
@@ -58,7 +60,7 @@ class CourseController extends Controller
     {
         $course->load('students');
 
-        return view('courses.edit', ['course' => $course] + $this->formData());
+        return view('courses.edit', ['course' => $course] + $this->formData($course));
     }
 
     public function update(CourseRequest $request, Course $course)
@@ -86,12 +88,30 @@ class CourseController extends Controller
             ->with('success', "Kelas \"{$nama}\" berhasil dihapus.");
     }
 
-    /** Pilihan dosen dan mahasiswa aktif untuk form tambah/ubah. */
-    private function formData(): array
+    /** Pilihan dosen dan mahasiswa aktif (plus data yang sudah terpilih saat edit agar tidak hilang). */
+    private function formData(?Course $course = null): array
     {
+        $enrolledIds = $course?->students->pluck('id')->all() ?? [];
+
         return [
-            'teachers' => Teacher::with('user')->where('status', 'aktif')->get()->sortBy('user.name'),
-            'students' => Student::with('user')->where('status', 'aktif')->get()->sortBy('user.name'),
+            'teachers' => Teacher::with('user')
+                ->where(function ($query) use ($course) {
+                    $query->where('status', 'aktif');
+                    if ($course) {
+                        $query->orWhere('id', $course->teacher_id);
+                    }
+                })
+                ->get()
+                ->sortBy('user.name'),
+            'students' => Student::with('user')
+                ->where(function ($query) use ($enrolledIds) {
+                    $query->where('status', 'aktif');
+                    if (! empty($enrolledIds)) {
+                        $query->orWhereIn('id', $enrolledIds);
+                    }
+                })
+                ->get()
+                ->sortBy('user.name'),
         ];
     }
 }

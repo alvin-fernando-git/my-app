@@ -16,18 +16,28 @@ use Illuminate\Support\Facades\DB;
  */
 class PresenceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $teacher = $this->teacher();
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('presensi_status');
 
         $schedules = Schedule::with(['course' => fn ($q) => $q->withCount('students')])
             ->withCount(['attendances as hadir_count' => fn ($q) => $q->where('status', 'hadir')])
             ->whereHas('course', fn ($q) => $q->where('teacher_id', $teacher->id))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->whereLike('topik', "%{$search}%")
+                        ->orWhereHas('course', fn ($c) => $c->whereLike('nama', "%{$search}%"));
+                });
+            })
+            ->when(in_array($status, ['belum_dibuka', 'dibuka', 'ditutup'], true), fn ($q) => $q->where('presensi_status', $status))
             ->orderByDesc('tanggal')
             ->orderByDesc('jam_mulai')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('presence.index', compact('schedules'));
+        return view('presence.index', compact('schedules', 'teacher'));
     }
 
     public function show(Schedule $schedule)
@@ -46,7 +56,12 @@ class PresenceController extends Controller
     /** Buka presensi: mahasiswa peserta kelas baru bisa absen setelah ini. */
     public function open(Schedule $schedule)
     {
+        $teacher = $this->teacher();
         $this->authorizeSchedule($schedule);
+
+        if ($teacher->status !== 'aktif') {
+            return back()->with('error', 'Status dosen Anda sedang nonaktif. Hubungi admin.');
+        }
 
         if ($schedule->isPresensiDibuka()) {
             return back()->with('error', 'Presensi sudah dibuka.');

@@ -162,5 +162,12 @@ class AttendanceTest extends TestCase
             ->assertOk()
             ->assertSee('Absen sekarang')
             ->assertSee(route('attendance.index'), false);
+
+        $this->actingAs($a->user)->post("/absensi/{$schedule->id}")->assertSessionHas('success');
+
+        $this->actingAs($a->user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Kehadiran: Hadir')
+            ->assertDontSee('Absen sekarang');
     }
 }

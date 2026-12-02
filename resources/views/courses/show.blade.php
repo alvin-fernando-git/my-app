@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app :title="$course->nama">
     <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -31,6 +31,8 @@
                     <flux:table.column>Waktu</flux:table.column>
                     <flux:table.column>Topik</flux:table.column>
                     <flux:table.column>Mode</flux:table.column>
+                    <flux:table.column>Link / Lokasi</flux:table.column>
+                    <flux:table.column>Presensi</flux:table.column>
                     <flux:table.column>Aksi</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
@@ -43,12 +45,22 @@
                                 <flux:badge size="sm" :color="$schedule->isOnline() ? 'blue' : 'amber'">{{ $schedule->modeLabel() }}</flux:badge>
                             </flux:table.cell>
                             <flux:table.cell>
+                                @if ($schedule->isOnline())
+                                    <a href="{{ $schedule->link_meeting }}" target="_blank" rel="noopener" class="underline">Link meeting</a>
+                                @else
+                                    {{ $schedule->lokasi }}
+                                @endif
+                            </flux:table.cell>
+                            <flux:table.cell>
+                                <flux:badge size="sm" :color="$schedule->presensiColor()">{{ $schedule->presensiLabel() }}</flux:badge>
+                            </flux:table.cell>
+                            <flux:table.cell>
                                 <flux:button size="sm" :href="route('schedules.show', $schedule)">Detail</flux:button>
                             </flux:table.cell>
                         </flux:table.row>
                     @empty
                         <flux:table.row>
-                            <flux:table.cell colspan="5">Belum ada jadwal untuk kelas ini.</flux:table.cell>
+                            <flux:table.cell colspan="7">Belum ada jadwal untuk kelas ini.</flux:table.cell>
                         </flux:table.row>
                     @endforelse
                 </flux:table.rows>

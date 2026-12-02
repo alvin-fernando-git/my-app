@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Course;
+use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
@@ -85,5 +87,20 @@ class ProfileUpdateTest extends TestCase
         $response->assertHasErrors(['password']);
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_teacher_with_courses_cannot_delete_own_account(): void
+    {
+        $teacher = Teacher::factory()->create();
+        Course::factory()->create(['teacher_id' => $teacher->id]);
+
+        $this->actingAs($teacher->user);
+
+        $response = Volt::test('settings.delete-user-form')
+            ->set('password', 'password')
+            ->call('deleteUser');
+
+        $response->assertHasErrors(['password']);
+        $this->assertNotNull($teacher->user->fresh());
     }
 }

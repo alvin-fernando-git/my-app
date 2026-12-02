@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\Schedule;
 use App\Models\Student;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Request;
 
 /**
  * Absensi (sisi mahasiswa): melihat jadwal kelas yang diikuti dan absen saat presensi dibuka dosen.
@@ -13,9 +14,11 @@ use Illuminate\Database\UniqueConstraintViolationException;
  */
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $student = $this->student();
+        $search = trim((string) $request->query('search', ''));
+        $mode = $request->query('mode');
 
         // Jadwal dari kelas yang diikuti mahasiswa ini, lengkap dengan catatan kehadirannya sendiri.
         $mySchedules = fn () => Schedule::with([
@@ -23,14 +26,34 @@ class AttendanceController extends Controller
             'attendances' => fn ($q) => $q->where('student_id', $student->id),
         ])->whereHas('course.students', fn ($q) => $q->where('students.id', $student->id));
 
+        $courses = $student->courses()
+            ->with('teacher.user')
+            ->orderBy('nama')
+            ->get();
+
+        $summary = $student->attendances()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         return view('attendance.index', [
             'open' => $mySchedules()
                 ->where('presensi_status', 'dibuka')
                 ->orderBy('tanggal')->orderBy('jam_mulai')
                 ->get(),
             'schedules' => $mySchedules()
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->where(function ($q) use ($search) {
+                        $q->whereLike('topik', "%{$search}%")
+                            ->orWhereHas('course', fn ($c) => $c->whereLike('nama', "%{$search}%"));
+                    });
+                })
+                ->when(in_array($mode, ['online', 'tatap_muka'], true), fn ($q) => $q->where('mode', $mode))
                 ->orderByDesc('tanggal')->orderByDesc('jam_mulai')
-                ->paginate(10),
+                ->paginate(10)
+                ->withQueryString(),
+            'courses' => $courses,
+            'summary' => $summary,
         ]);
     }
 

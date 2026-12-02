@@ -11,14 +11,17 @@ class ScheduleController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->query('search', ''));
+        $mode = $request->query('mode');
+
         $schedules = Schedule::with('course.teacher.user')
-            ->when($request->query('search'), function ($query, $search) {
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->whereLike('topik', "%{$search}%")
                         ->orWhereHas('course', fn ($c) => $c->whereLike('nama', "%{$search}%"));
                 });
             })
-            ->when($request->query('mode'), fn ($query, $mode) => $query->where('mode', $mode))
+            ->when($mode, fn ($query) => $query->where('mode', $mode))
             ->orderByDesc('tanggal')
             ->orderByDesc('jam_mulai')
             ->paginate(10)
@@ -42,14 +45,18 @@ class ScheduleController extends Controller
 
     public function show(Schedule $schedule)
     {
-        $schedule->load(['course.teacher.user', 'attendances.student.user']);
+        $schedule->load(['course.teacher.user', 'course.students.user', 'attendances.student.user']);
 
-        return view('schedules.show', compact('schedule'));
+        return view('schedules.show', [
+            'schedule' => $schedule,
+            'students' => $schedule->course->students->sortBy('user.name'),
+            'attendances' => $schedule->attendances->keyBy('student_id'),
+        ]);
     }
 
     public function edit(Schedule $schedule)
     {
-        return view('schedules.edit', ['schedule' => $schedule] + $this->formData());
+        return view('schedules.edit', ['schedule' => $schedule] + $this->formData($schedule));
     }
 
     public function update(ScheduleRequest $request, Schedule $schedule)
@@ -69,11 +76,19 @@ class ScheduleController extends Controller
             ->with('success', "Jadwal \"{$topik}\" berhasil dihapus.");
     }
 
-    /** Pilihan kelas aktif untuk form tambah/ubah. */
-    private function formData(): array
+    /** Pilihan kelas aktif (plus kelas jadwal saat edit). */
+    private function formData(?Schedule $schedule = null): array
     {
         return [
-            'courses' => Course::with('teacher.user')->where('status', 'aktif')->orderBy('nama')->get(),
+            'courses' => Course::with('teacher.user')
+                ->where(function ($query) use ($schedule) {
+                    $query->where('status', 'aktif');
+                    if ($schedule) {
+                        $query->orWhere('id', $schedule->course_id);
+                    }
+                })
+                ->orderBy('nama')
+                ->get(),
         ];
     }
 }

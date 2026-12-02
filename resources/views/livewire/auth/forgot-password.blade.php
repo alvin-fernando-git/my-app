@@ -18,27 +18,34 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         Password::sendResetLink($this->only('email'));
 
-        session()->flash('status', __('A reset link will be sent if the account exists.'));
+        session()->flash('status', __('Tautan atur ulang password akan dikirim jika akun terdaftar.'));
     }
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Forgot password" description="Enter your email to receive a password reset link" />
+    <x-auth-header title="Lupa Password" description="Masukkan email akun Anda untuk menerima tautan reset password" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
     <form wire:submit="sendPasswordResetLink" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <div class="grid gap-2">
-            <flux:input wire:model="email" label="{{ __('Email Address') }}" type="email" name="email" required autofocus placeholder="email@example.com" />
-        </div>
+        <flux:input
+            wire:model="email"
+            label="Alamat Email"
+            type="email"
+            name="email"
+            required
+            autofocus
+            autocomplete="email"
+            spellcheck="false"
+            placeholder="email@les.test"
+        />
 
-        <flux:button variant="primary" type="submit" class="w-full">{{ __('Email password reset link') }}</flux:button>
+        <flux:button variant="primary" type="submit" class="w-full">Kirim Tautan Reset Password</flux:button>
     </form>
 
-    <div class="space-x-1 text-center text-sm text-zinc-400">
-        Or, return to
-        <x-text-link href="{{ route('login') }}">log in</x-text-link>
+    <div class="space-x-1 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        Atau kembali ke
+        <x-text-link href="{{ route('login') }}">halaman masuk</x-text-link>
     </div>
 </div>

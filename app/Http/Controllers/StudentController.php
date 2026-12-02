@@ -13,8 +13,11 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->query('search', ''));
+
         $students = Student::with('user')
-            ->when($request->query('search'), function ($query, $search) {
+            ->withCount('courses')
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->whereLike('nim', "%{$search}%")
                         ->orWhereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%"));
